@@ -2,46 +2,163 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MySunDose — Support</title>
-<meta name="description" content="MySunDose estimates how long you could spend in the sun for vitamin D, capped at half of your estimated burn time.">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MySunDose: sun time for vitamin D, without burning</title>
+<meta name="description" content="A free iPhone app that estimates how long you could spend in the sun for vitamin D, and never suggests more than half of your estimated burn time.">
+<meta name="theme-color" content="#7dbdec">
+<meta name="apple-itunes-app" content="app-id=6841516293">
+<link rel="canonical" href="https://mysundose.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mysundose.com/">
+<meta property="og:title" content="How long in the sun is enough?">
+<meta property="og:description" content="MySunDose estimates your sun time for vitamin D, and never suggests more than half of your estimated burn time.">
+<meta property="og:image" content="https://mysundose.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="sun.js"></script>
 </head>
-<body>
-<main>
-  <header>
-    <img src="icon.png" alt="">
-    <div>
-      <h1>MySunDose</h1>
-      <p class="tagline">Sun time for vitamin D, without burning.</p>
-    </div>
+<body class="home">
+<a class="skip" href="#support">Skip to support</a>
+
+<div class="sky" id="sky">
+  <header class="bar">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="36" height="36">MySunDose</a>
+    <nav aria-label="Main">
+      <a href="#support">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
   </header>
 
-  <p>MySunDose estimates how long you could spend in the sun to make a target amount of vitamin D, using your skin type, clothing, sunscreen and the local UV forecast. It never suggests more than half of the time it would take your skin to start burning. It has no accounts, ads or tracking, and your data stays on your iPhone.</p>
-  <p class="note">MySunDose gives general information from published research. It is not medical advice. Talk to your doctor before changing sun exposure or supplements.</p>
-
-  <h2 id="support">Support</h2>
-  <div class="card">
-    <p><strong>Found a problem or have a question?</strong> Please <a href="https://github.com/polyglot-learn/mysundose/issues/new">open an issue on GitHub</a> and describe what happened. You'll need a free GitHub account. Please don't include health details you'd rather keep private: issues are public.</p>
+  <div class="pitch">
+    <h1>How long in the sun is enough?</h1>
+    <p>MySunDose estimates the minutes you could spend outside for vitamin D, for your skin, your clothes and the UV where you are. It never suggests more than half the time it would take you to start burning.</p>
+    <a class="button" href="https://apps.apple.com/app/id6841516293">Get the free iPhone app</a>
   </div>
 
-  <h2>Common questions</h2>
-  <div class="card">
-    <p><strong>Why does it say vitamin D isn't possible right now?</strong> When the sun is low (early, late, or in winter away from the tropics), its UVB is too weak for skin to make vitamin D. The Schedule tab shows today's useful hours, if there are any.</p>
-    <p><strong>Do I have to share my location?</strong> No. You can search for a city during setup, or later in Your Setup on the Today tab.</p>
-    <p><strong>Why is my time capped?</strong> Suggested times never go over half of your estimated burn time, or 60 minutes per session. Exposing more skin or choosing a different hour can help.</p>
-    <p><strong>Does the timer work if I lock my phone?</strong> Yes. Allow notifications and you'll get an alert when your suggested time is up, and another at the safe limit.</p>
-    <p><strong>Where is my data?</strong> Only on your iPhone. Profile → Export my data gives you a copy; Profile → Erase all data deletes it.</p>
-    <p><strong>How is the estimate calculated?</strong> See Profile → How the estimate works &amp; sources in the app. It is based on Holick's rule and published studies, all linked there.</p>
+  <div class="dome" id="dome">
+    <svg id="path" aria-hidden="true" preserveAspectRatio="none"><path fill="none" vector-effect="non-scaling-stroke"/></svg>
+    <div class="sun" id="sun" aria-hidden="true"></div>
+    <output class="reading" id="reading" for="time">
+      <span class="minutes" id="minutes">4.1 minutes</span>
+      <span class="yield" id="yield">for about 1,000 IU of vitamin D</span>
+    </output>
   </div>
+</div>
 
-  <h2>Privacy</h2>
-  <p>MySunDose collects no data. Read the <a href="privacy.html">privacy policy</a>.</p>
+<div class="earth">
+  <section class="controls" aria-label="Try an example day">
+    <div class="time">
+      <input type="range" id="time" min="5" max="20" step="1" value="10" aria-label="Time of day" aria-valuetext="10 am">
+      <div class="time-labels" aria-hidden="true"><span>5 am</span><strong id="clock">10 am, UV index 6.3</strong><span>8 pm</span></div>
+      <p class="hint">Drag the sun through the day</p>
+    </div>
 
-  <footer>
-    <p>© 2026 Thejesh Avula. UV forecasts by <a href="https://open-meteo.com">Open-Meteo</a>; place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
-  </footer>
+    <div class="setup">
+      <fieldset class="skin" id="skin">
+        <legend>Skin type</legend>
+        <label style="--tone:#ffe0bd"><input type="radio" name="skin" value="0" aria-label="Type 1, very fair"><span>I</span></label>
+        <label style="--tone:#ffcd94"><input type="radio" name="skin" value="1" aria-label="Type 2, fair"><span>II</span></label>
+        <label style="--tone:#d4a76a"><input type="radio" name="skin" value="2" aria-label="Type 3, medium" checked><span>III</span></label>
+        <label style="--tone:#c68642"><input type="radio" name="skin" value="3" aria-label="Type 4, olive"><span>IV</span></label>
+        <label style="--tone:#8d5524"><input type="radio" name="skin" value="4" aria-label="Type 5, brown"><span>V</span></label>
+        <label style="--tone:#5c3317"><input type="radio" name="skin" value="5" aria-label="Type 6, dark"><span>VI</span></label>
+      </fieldset>
+
+      <div class="burn" id="burn">
+        <div class="burn-track"><i id="fill"></i><b id="limit"></b></div>
+        <p id="burn-text">Estimated burn time is 21 minutes. The most the app would ever suggest is 10.</p>
+      </div>
+    </div>
+
+    <p class="fine">This is a real day, 1 December 2026 in Cape Town, using the app's own calculation for someone aged 30, of average build, in a T-shirt and shorts with no sunscreen. It is an example, not advice for you.</p>
+  </section>
+
+  <section class="session" aria-labelledby="session-title">
+    <h2 id="session-title">Look, go out, come back in</h2>
+    <ol>
+      <li>
+        <div class="phone"><img src="shots/schedule.webp" width="640" height="1391" loading="lazy" alt="Schedule tab: a bar for every hour from 7 am to 6 pm, with the best hour starred."></div>
+        <h3>See when the sun is useful</h3>
+        <p>Every hour of today, with the best one left marked. When the sun is too low for vitamin D, it says so.</p>
+      </li>
+      <li>
+        <div class="phone"><img src="shots/today.webp" width="640" height="1391" loading="lazy" alt="Today tab: UV index 6.8, and a suggested sun time of 3.5 minutes for 1,000 IU."></div>
+        <h3>Get your minutes</h3>
+        <p>Start the timer and put your phone away. It alerts you when your time is up, and again at the safe limit.</p>
+      </li>
+      <li>
+        <div class="phone"><img src="shots/journal.webp" width="640" height="1391" loading="lazy" alt="Journal tab: weekly totals from sun and supplements, and a six-month chart."></div>
+        <h3>Keep a record</h3>
+        <p>Finished sessions go into your journal. Add vitamin D3 supplements to see the week as a whole.</p>
+      </li>
+    </ol>
+  </section>
+</div>
+
+<main class="day">
+  <section class="split" aria-labelledby="careful">
+    <h2 id="careful">It would rather you went in early</h2>
+    <dl>
+      <div><dt>Half your burn time</dt><dd>is the most it ever suggests, however far you are from your target.</dd></div>
+      <div><dt>60 minutes</dt><dd>is the longest session, even for skin that burns slowly.</dd></div>
+      <div><dt>UV 11 and over</dt><dd>gets a warning to avoid the sun, and no suggested time at all.</dd></div>
+      <div><dt>A low sun</dt><dd>gets an honest answer: your skin can't make vitamin D right now.</dd></div>
+    </dl>
+  </section>
+
+  <section class="split" aria-labelledby="private">
+    <h2 id="private">Your skin is your business</h2>
+    <div class="prose">
+      <p>There is no account, no ads and no tracking. Your profile and journal stay on your iPhone, and you can export or erase them whenever you like.</p>
+      <p>Location is optional: you can search for a city instead. Forecasts are fetched with your location rounded to about 1 km. <a href="privacy.html">Read the privacy policy</a></p>
+    </div>
+  </section>
+
+  <section class="split" id="support" aria-labelledby="support-title">
+    <div class="ask">
+      <h2 id="support-title">Support</h2>
+      <p>Found a problem, or have a question that isn't here? Open an issue on GitHub and describe what happened. You'll need a free GitHub account.</p>
+      <p>Issues are public, so please leave out health details you'd rather keep private.</p>
+      <a class="button" href="https://github.com/polyglot-learn/mysundose/issues/new">Open an issue on GitHub</a>
+    </div>
+    <div class="questions">
+      <details>
+        <summary>Why does it say vitamin D isn't possible right now?</summary>
+        <p>When the sun is low (early, late, or in winter away from the tropics), its UVB is too weak for skin to make vitamin D. The Schedule tab shows today's useful hours, if there are any.</p>
+      </details>
+      <details>
+        <summary>Do I have to share my location?</summary>
+        <p>No. You can search for a city during setup. To change it later, tap the location name at the top of Today or Schedule, or go to Profile.</p>
+      </details>
+      <details>
+        <summary>Why is my time capped?</summary>
+        <p>Suggested times never go over half of your estimated burn time, or 60 minutes per session. Exposing more skin or choosing a different hour can help.</p>
+      </details>
+      <details>
+        <summary>Does the timer work if I lock my phone?</summary>
+        <p>Yes. Allow notifications and you'll get an alert when your suggested time is up, and another at the safe limit.</p>
+      </details>
+      <details>
+        <summary>Where is my data?</summary>
+        <p>Only on your iPhone. In Profile, <strong>Export my data</strong> gives you a copy and <strong>Erase all data</strong> deletes it.</p>
+      </details>
+      <details>
+        <summary>How is the estimate calculated?</summary>
+        <p>It is based on Holick's rule and published studies. In the app, Profile has <strong>How the estimate works &amp; sources</strong>, with a link to every study.</p>
+      </details>
+    </div>
+  </section>
 </main>
+
+<footer class="night">
+  <div class="night-inner">
+    <p class="medical">MySunDose gives general information from published research. It is not medical advice. Talk to your doctor before changing sun exposure or supplements, especially if you take medicines that make skin sensitive to light, have had skin cancer, or are pregnant. For adults 18 and over.</p>
+    <a class="button" href="https://apps.apple.com/app/id6841516293">Get the free iPhone app</a>
+    <p>Free, for iPhone with iOS 16 or later. <a href="privacy.html">Privacy policy</a></p>
+    <p>© 2026 Thejesh Avula. UV forecasts by <a href="https://open-meteo.com">Open-Meteo</a>. Place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+  </div>
+</footer>
 </body>
 </html>
